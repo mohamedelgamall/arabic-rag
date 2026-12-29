@@ -3,3 +3,5 @@ ollama
 datasets
 pandas
 gradio
+fastapi
+uvicorn
