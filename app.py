@@ -22,13 +22,12 @@ def ask(question):
     top = (doc_vectors @ q_vector).argsort()[::-1][:3]
     context = "\n\n".join(chunks[i] for i in top)
 
-    prompt = f"""Text:
+    prompt = f"""النص:
 {context}
 
-Question: {question}
+السؤال: {question}
 
-Answer the question using the text above. Reply in Arabic with the article number.
-If the text has nothing about the question, reply: مش لاقي"""
+جاوب من النص اللي فوق بس. اذكر رقم المادة، وكل الحالات وعدد الأيام لكل حالة."""
 
     response = ollama.chat(
         model="qwen2.5:3b",
@@ -48,4 +47,6 @@ with gr.Blocks(title="مساعد قانون العمل المصري") as demo:
     button.click(ask, inputs=question, outputs=[answer, sources])
     question.submit(ask, inputs=question, outputs=[answer, sources])
 
-demo.launch()
+if __name__ == "__main__":
+    demo.launch()
+
