@@ -1,6 +1,6 @@
 # Arabic RAG: Egyptian Labor Law Assistant
 
-Ask a question in Arabic about Egyptian Labor Law No. 14 of 2025. The app retrieves the 3 closest articles and a local LLM answers from them.
+Ask a question in Arabic about Egyptian Labor Law No. 14 of 2025. The web UI and API retrieve the 3 closest articles, show all of them, and a local LLM answers from the top one.
 
 ## How it works
 
@@ -9,6 +9,7 @@ Ask a question in Arabic about Egyptian Labor Law No. 14 of 2025. The app retrie
 - **Embeddings:** `intfloat/multilingual-e5-small`
 - **LLM:** `qwen2.5:3b` via Ollama (local, CPU)
 - **UI:** Gradio, showing the answer and the retrieved articles
+- **API:** FastAPI, `POST /ask`
 
 ## Run
 
@@ -20,6 +21,20 @@ ollama pull qwen2.5:3b
 python app.py      # web UI
 python embed.py    # terminal version
 ```
+
+## API
+
+```bash
+python -m uvicorn api:app --reload
+```
+
+Open http://127.0.0.1:8000/docs and try `POST /ask`:
+
+```json
+{"question": "مدة الإجازة السنوية كام يوم؟"}
+```
+
+The response contains `answer` and `source` (the retrieved articles).
 
 ## Evaluation
 
@@ -34,7 +49,8 @@ python embed.py    # terminal version
 
 - The scores measure retrieval only, not the correctness of the generated answer.
 - The test set is small (20 questions), and some questions were revised during label review.
-- Answers can miss details, so always check the retrieved article text.
+- The LLM receives only the top retrieved article. If the right article is ranked 2nd or 3rd, the answer may be wrong.
+- The small model can omit or confuse details, so always check the retrieved article text.
 - This is a learning project, not legal advice.
 
 ## Next

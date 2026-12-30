@@ -20,21 +20,23 @@ def ask(question):
 
     q_vector = model.encode("query: " + question, normalize_embeddings=True)
     top = (doc_vectors @ q_vector).argsort()[::-1][:3]
-    context = "\n\n".join(chunks[i] for i in top)
+    context = "\n\n".join(chunks[i] for i in top[:1])
+    all_sources = "\n\n".join(chunks[i] for i in top)
 
     prompt = f"""النص:
 {context}
 
 السؤال: {question}
 
-جاوب من النص اللي فوق بس. اذكر رقم المادة، وكل الحالات وعدد الأيام لكل حالة."""
+جاوب من النص اللي فوق بس. اذكر رقم المادة وكل حالة وعدد أيامها مرة واحدة، واكتب الأعداد بالحروف زي ما هي في النص. متعملش ملخص، ومتجمعش أرقام."""
 
     response = ollama.chat(
         model="qwen2.5:3b",
         messages=[{"role": "user", "content": prompt}],
         options={"num_gpu": 0, "temperature": 0, "num_ctx": 8192},
     )
-    return response["message"]["content"], context
+    answer = re.sub(r"\s*\([IVXLCDM]+\)", "", response["message"]["content"])
+    return answer, all_sources
 
 
 with gr.Blocks(title="مساعد قانون العمل المصري") as demo:
